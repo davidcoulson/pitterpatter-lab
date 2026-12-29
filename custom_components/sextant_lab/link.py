@@ -1,4 +1,4 @@
-"""All that Sextant Lab asks of Sextant, in one place.
+"""All that Sextant: Lab asks of Sextant, in one place.
 
 It is asked through the object in hass.data["sextant"]["api"], fetched anew each time, so a reload of Sextant's
 code never leaves the add-on holding the old one.

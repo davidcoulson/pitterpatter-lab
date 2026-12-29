@@ -1,6 +1,6 @@
 {
   "domain": "sextant_lab",
-  "name": "Sextant Lab",
+  "name": "Sextant: Lab",
   "after_dependencies": [
     "recorder",
     "sextant"
@@ -22,5 +22,5 @@
     "shapely>=2.0.2"
   ],
   "single_config_entry": true,
-  "version": "2026.12.28.2"
+  "version": "2026.12.29.4"
 }

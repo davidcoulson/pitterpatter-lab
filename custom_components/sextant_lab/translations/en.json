@@ -2,27 +2,27 @@
   "config": {
     "step": {
       "user": {
-        "title": "Sextant Lab",
-        "description": "Add Sextant Lab, which shows how steady and how accurate the positions are, and where another proxy would help. It needs Sextant, and there is nothing to fill in."
+        "title": "Sextant: Lab",
+        "description": "Add Sextant: Lab, which shows how steady and how accurate the positions are, and where another proxy would help. It needs Sextant, and there is nothing to fill in."
       }
     }
   },
   "issues": {
     "needs_missing": {
-      "title": "Sextant Lab needs {name}",
+      "title": "Sextant: Lab needs {name}",
       "description": "{name} is not set up, or it is disabled. Install it from the Marketplace if it is not there yet ([its page on GitHub]({url})), then add or enable it under Settings > Devices & services."
     },
     "needs_too_old": {
-      "title": "Sextant Lab needs a newer {name}",
-      "description": "Sextant Lab needs {name} {minimum} or later. Update it from the Marketplace ([its page on GitHub]({url})). The version there is now: {installed}"
+      "title": "Sextant: Lab needs a newer {name}",
+      "description": "Sextant: Lab needs {name} {minimum} or later. Update it from the Marketplace ([its page on GitHub]({url})). The version there is now: {installed}"
     },
     "needs_not_loaded": {
-      "title": "Sextant Lab needs a restart",
-      "description": "Sextant Lab needs {name} {minimum} or later, which is downloaded but not running yet. Restart Home Assistant to load it."
+      "title": "Sextant: Lab needs a restart",
+      "description": "Sextant: Lab needs {name} {minimum} or later, which is downloaded but not running yet. Restart Home Assistant to load it."
     },
     "needs_too_new": {
-      "title": "Sextant Lab needs an update",
-      "description": "{name} {installed} is newer than this version of Sextant Lab can work with. Update Sextant Lab from the Marketplace."
+      "title": "Sextant: Lab needs an update",
+      "description": "{name} {installed} is newer than this version of Sextant: Lab can work with. Update Sextant: Lab from the Marketplace."
     }
   }
 }

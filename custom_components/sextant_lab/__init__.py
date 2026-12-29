@@ -1,4 +1,4 @@
-"""Sextant Lab, an add-on to Sextant: how well it is doing, and what would help.
+"""Sextant: Lab, an add-on to Sextant: how well it is doing, and what would help.
 
 It imports nothing from Sextant; all it asks of it is in link.py.
 """

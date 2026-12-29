@@ -17,7 +17,7 @@ export function register(mine) {
     const at = all.findIndex((t) => t?.id === mine.id);
     at < 0 ? all.push(mine) : (all[at] = mine);
     window.dispatchEvent(new Event("sextant-addons"));
-  } catch (err) { console.warn("Sextant Lab: could not offer its tabs", err); }
+  } catch (err) { console.warn("Sextant: Lab: could not offer its tabs", err); }
 }
 
 // The self-test and the advice take seconds to compute and are worth keeping:
