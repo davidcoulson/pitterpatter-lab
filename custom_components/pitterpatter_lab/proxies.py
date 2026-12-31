@@ -1,6 +1,6 @@
 """What the proxies' ranges and places say: the report against real fixes, and where another proxy would help.
 
-As stability.py: each answers one of Sextant's websocket commands, and a ValueError is a refusal.
+As stability.py: each answers one of PitterPatter's websocket commands, and a ValueError is a refusal.
 """
 import time
 
@@ -9,7 +9,7 @@ from . import error_map, link, receiver_report
 
 
 async def report(hass, msg) -> dict:
-    """sextant/receiver_report: each placed proxy's ranges against the fixes they went into, from the election log."""
+    """pitterpatter/receiver_report: each placed proxy's ranges against the fixes they went into, from the election log."""
     plan, since = link.plan(hass), time.time() - msg["hours"] * 3600.0
     if not plan["floor"]:
         raise ValueError("No floor plan yet")
@@ -29,7 +29,7 @@ async def report(hass, msg) -> dict:
 
 
 async def advice(hass, msg) -> dict:
-    """sextant/advice: the rooms the proxies serve worst, where one would help, and each floor's predicted error."""
+    """pitterpatter/advice: the rooms the proxies serve worst, where one would help, and each floor's predicted error."""
     plan = link.plan(hass)
     if not plan["floor"]:
         raise ValueError("No floor plan yet: add a floor and place proxies first")

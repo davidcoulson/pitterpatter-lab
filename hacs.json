@@ -1,6 +1,6 @@
 {
-  "name": "Sextant: Lab",
+  "name": "PitterPatter: Lab",
   "zip_release": true,
-  "filename": "sextant_lab.zip",
+  "filename": "pitterpatter_lab.zip",
   "homeassistant": "2026.10.0"
 }

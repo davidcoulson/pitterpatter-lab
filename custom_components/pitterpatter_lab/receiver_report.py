@@ -15,7 +15,7 @@ few others hear the thing. A fingerprint-only fix did not use the ranges at
 all but is counted the same. Worst bias first.
 
 Pure: imports nothing from the package (tools/receiver_report.py loads this
-file on its own). The Health page asks for it over ``sextant/receiver_report``.
+file on its own). The Health page asks for it over ``pitterpatter/receiver_report``.
 """
 
 from __future__ import annotations

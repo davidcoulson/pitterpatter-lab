@@ -1,0 +1,29 @@
+{
+  "domain": "pitterpatter_lab",
+  "name": "PitterPatter: Lab",
+  "after_dependencies": [
+    "recorder",
+    "pitterpatter"
+  ],
+  "categories": [
+    "presence_location"
+  ],
+  "codeowners": [
+    "@davidcoulson"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http"
+  ],
+  "documentation": "https://github.com/davidcoulson/pitterpatter",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/davidcoulson/pitterpatter/issues",
+  "requirements": [
+    "numpy>=1.26.4",
+    "shapely==2.2.0"
+  ],
+  "single_config_entry": true,
+  "version": "2026.12.31.4"
+}

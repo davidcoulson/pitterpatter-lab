@@ -309,7 +309,7 @@ def pin_gaps(layout, tracks, pins):
     x_m, y_m), ...]}, the pins that guide that thing. A row is the thing,
     the floor and room, the place in floor pixels, the hours spent there
     and the nearest pin's distance (None with no pin on the floor). The
-    place is where Sextant PUT the thing, so it is only roughly where it
+    place is where PitterPatter PUT the thing, so it is only roughly where it
     was: the advice is to pin the thing next time it is there, never to
     pin that point.
     """

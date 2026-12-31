@@ -4,7 +4,7 @@
  */
 import { recall, remember, stale } from "./lab-model.js";
 
-const TAG = "sextant-lab-tab";
+const TAG = "pitterpatter-lab-tab";
 // The room settings the core's replay takes.
 const REPLAY_KEYS = ["zone_switch_secs", "zone_switch_margin", "zone_prob_smoothing", "stationary_speed", "stationary_secs", "zone_lock_warmup_secs",
   "zone_unlock_margin", "zone_unlock_secs", "far_move_margin", "far_move_secs", "zone_anchor_inset_m", "zone_clear_secs", "zone_clear_inset_m", "zone_agree_secs", "habit_margin_gain", "motion_settle_secs", "motion_hold_release_m", "motion_hold_release_secs"];
@@ -15,7 +15,7 @@ export function define({ lit, ui }) {
   const { LitElement, html, css, nothing } = lit;
   const { sharedStyles, widgetStyles, fmtAge, fmtNum, fmtLen, toast, callWS, confirmAsync, uiField, uiSelect, uiButton, thingName, proxyName } = ui;
 
-  class SextantLabTab extends LitElement {
+  class PitterPatterLabTab extends LitElement {
     static properties = {
       hass: { attribute: false }, data: { attribute: false },
       _busy: { state: true }, _selftest: { state: true }, _report: { state: true }, _accuracy: { state: true },
@@ -50,7 +50,7 @@ export function define({ lit, ui }) {
 
     async _runKpi() {
       this._busy = "kpi";
-      const msg = { type: "sextant/kpi", hours: this._kpiHours };
+      const msg = { type: "pitterpatter/kpi", hours: this._kpiHours };
       if (this._baseline) msg.baseline = this._baseline;
       const r = await callWS(this, this.hass, msg);
       this._busy = null;
@@ -58,7 +58,7 @@ export function define({ lit, ui }) {
     }
 
     async _loadBaselines() {
-      const r = await this.hass.callWS({ type: "sextant/kpi/baselines" }).catch(() => null);
+      const r = await this.hass.callWS({ type: "pitterpatter/kpi/baselines" }).catch(() => null);
       if (r) {
         this._baselines = r.baselines || [];
         if (this._baseline && !this._baselines.some((b) => b.name === this._baseline)) this._baseline = "";
@@ -69,7 +69,7 @@ export function define({ lit, ui }) {
       const name = (this._baselineName || "").trim();
       if (!name) return;
       this._busy = "baseline";
-      const r = await callWS(this, this.hass, { type: "sextant/kpi/baseline/save", name, hours: this._kpiHours });
+      const r = await callWS(this, this.hass, { type: "pitterpatter/kpi/baseline/save", name, hours: this._kpiHours });
       this._busy = null;
       if (r) {
         toast(this, `Saved baseline "${r.name}" (${r.things} things, ${this._kpiHours} h)`);
@@ -81,7 +81,7 @@ export function define({ lit, ui }) {
 
     async _deleteBaseline(name) {
       if (!name || !(await confirmAsync(`Delete the KPI baseline "${name}"?`, { ok: "Delete", danger: true }))) return;
-      const r = await callWS(this, this.hass, { type: "sextant/kpi/baseline/delete", name });
+      const r = await callWS(this, this.hass, { type: "pitterpatter/kpi/baseline/delete", name });
       if (r) { toast(this, `Deleted baseline "${name}"`); this._baseline = ""; if (this._kpi) this._kpi = { ...this._kpi, baseline: undefined, deltas: undefined }; await this._loadBaselines(); }
     }
 
@@ -89,22 +89,22 @@ export function define({ lit, ui }) {
       const k = this._kpi;
       const s = k?.summary || {};
       const d = k?.deltas;
-      const ents = Object.entries(k?.entities || {}).filter(([e]) => e.endsWith("_sextant_room")).sort((a, b) => (b[1].changes_per_hour ?? 0) - (a[1].changes_per_hour ?? 0));
+      const ents = Object.entries(k?.entities || {}).filter(([e]) => e.endsWith("_pitterpatter_room")).sort((a, b) => (b[1].changes_per_hour ?? 0) - (a[1].changes_per_hour ?? 0));
       // Fewer changes / flips is better (green); a longer dwell is better.
       const lessIsBetter = (v, digits = 1, scale = 1) => v == null ? "—" : html`<span class=${v < 0 ? "good" : v > 0 ? "bad" : ""}>${v > 0 ? "+" : ""}${fmtNum(v * scale, digits)}</span>`;
       const moreIsBetter = (v) => v == null ? "—" : html`<span class=${v > 0 ? "good" : v < 0 ? "bad" : ""}>${v > 0 ? "+" : "−"}${fmtAge(Math.abs(v))}</span>`;
-      const sz = d?.summary?.sextant_room;
+      const sz = d?.summary?.pitterpatter_room;
       const baselineOptions = [{ value: "", label: "no baseline" }, ...this._baselines.map((b) => ({ value: b.name, label: `${b.name} · ${b.hours} h · ${(b.saved_at || "").slice(0, 10)}` }))];
-      const name = (e) => thingName(this.data, e.replace(/^sensor\./, "").replace(/_sextant_room$/, ""));
+      const name = (e) => thingName(this.data, e.replace(/^sensor\./, "").replace(/_pitterpatter_room$/, ""));
       return html`<section class="card wide">
         <h3>Stability</h3>
         <div class="row">
           ${uiSelect({ label: "Window", value: this._kpiHours, options: [1, 3, 6, 12, 24, 48].map((h) => ({ value: h, label: `${h} h` })), onChange: (v) => { this._kpiHours = Number(v); }, style: "min-width: 110px" })}
           ${uiSelect({ label: "Compare with", value: this._baseline, options: baselineOptions, onChange: (v) => { this._baseline = v; }, style: "min-width: 240px" })}
           ${uiButton({ label: this._busy === "kpi" ? "Computing…" : "Compute", kind: "primary", disabled: this._busy === "kpi", onClick: () => this._runKpi() })}
-          ${s.sextant_room ? html`<span class="pill">${s.sextant_room.changes_per_thing_hour} room changes / thing-h</span>
-            <span class="pill">flip ratio ${s.sextant_room.flip_ratio}</span><span class="pill">median dwell ${fmtAge(s.sextant_room.median_of_median_dwell_s)}</span>
-            ${s.sextant_room.far_moves_per_thing_day != null ? html`<span class="pill" title=${FAR_MOVES_HELP}>${fmtNum(s.sextant_room.far_moves_per_thing_day, 1)} far moves / thing-day</span>` : nothing}` : nothing}
+          ${s.pitterpatter_room ? html`<span class="pill">${s.pitterpatter_room.changes_per_thing_hour} room changes / thing-h</span>
+            <span class="pill">flip ratio ${s.pitterpatter_room.flip_ratio}</span><span class="pill">median dwell ${fmtAge(s.pitterpatter_room.median_of_median_dwell_s)}</span>
+            ${s.pitterpatter_room.far_moves_per_thing_day != null ? html`<span class="pill" title=${FAR_MOVES_HELP}>${fmtNum(s.pitterpatter_room.far_moves_per_thing_day, 1)} far moves / thing-day</span>` : nothing}` : nothing}
           ${sz ? html`<span class="pill" title="this window minus the baseline">vs ${k.baseline.name}: ${lessIsBetter(sz.changes_per_thing_hour, 2)} chg/thing-h · ${lessIsBetter(sz.flip_ratio, 0, 100)} flip pts · ${moreIsBetter(sz.median_of_median_dwell_s)} dwell${sz.far_moves_per_thing_day != null ? html` · ${lessIsBetter(sz.far_moves_per_thing_day, 1)} far/day` : nothing}</span>` : nothing}
         </div>
         <div class="row">
@@ -121,7 +121,7 @@ export function define({ lit, ui }) {
 
     async _runAccuracy() {
       this._busy = "accuracy";
-      const r = await callWS(this, this.hass, { type: "sextant/truth/evaluate" });
+      const r = await callWS(this, this.hass, { type: "pitterpatter/truth/evaluate" });
       this._busy = null;
       if (r) this._accuracy = r;
     }
@@ -131,7 +131,7 @@ export function define({ lit, ui }) {
       const rows = Object.entries(a?.things || {}).sort((x, y) => y[1].mean_m - x[1].mean_m);
       return html`<section class="card wide">
         <h3>Accuracy <span class="muted small">against your location pins</span></h3>
-        <p class="small muted">Every pin (Live page, "It's actually here…") re-solved under the settings in force now: how far each thing lands from where you said it was, and how often it gets the room right.</p>
+        <p class="small muted">Every pin (Live page, "That's wrong") re-solved under the settings in force now: how far each thing lands from where you said it was, and how often it gets the room right.</p>
         <div class="row">${uiButton({ label: this._busy === "accuracy" ? "Evaluating…" : "Evaluate pins", kind: "primary", disabled: this._busy === "accuracy", onClick: () => this._runAccuracy() })}
           ${a ? html`<span class="pill">${(a.marks || []).length} pin${(a.marks || []).length === 1 ? "" : "s"}</span>` : nothing}</div>
         ${rows.length ? html`<div class="wrap"><table>
@@ -145,7 +145,7 @@ export function define({ lit, ui }) {
       const value = Number(this._replayValue);
       if (this._replayValue === "" || !Number.isFinite(value)) { toast(this, "Enter a value to try"); return; }
       this._busy = "replay";
-      const r = await callWS(this, this.hass, { type: "sextant/replay", tuning: { [this._replayKey]: value }, hours: this._replayHours });
+      const r = await callWS(this, this.hass, { type: "pitterpatter/replay", tuning: { [this._replayKey]: value }, hours: this._replayHours });
       this._busy = null;
       if (r) this._replay = { ...r, key: this._replayKey, value };
     }
@@ -178,7 +178,7 @@ export function define({ lit, ui }) {
 
     async _runSelftest() {
       this._busy = "selftest";
-      const r = await callWS(this, this.hass, { type: "sextant/selftest" });
+      const r = await callWS(this, this.hass, { type: "pitterpatter/selftest" });
       this._busy = null;
       if (r) { this._selftest = { ...r, at: Date.now() }; remember("selftest", r); }
     }
@@ -190,12 +190,12 @@ export function define({ lit, ui }) {
       const name = proxyName(this.data, v.entity);
       if (!(await confirmAsync(`Move ${name} ${fmtLen(v.error_m, this.hass, 1)} on the plan, to where the other proxies hear it${v.est_room ? ` (${v.est_room})` : ""}?\n\nDo this only if it really is there: a proxy behind a thick wall or inside a metal box can read far away while drawn in the right place. The plan as it is now is kept under History on the Edit page.`, { ok: "Move it" }))) return;
       this._busy = "selftest";
-      const d = await callWS(this, this.hass, { type: "sextant/layout/get" });
+      const d = await callWS(this, this.hass, { type: "pitterpatter/layout/get" });
       const rec = (d?.layout?.floor || []).find((f) => f.name === v.floor)?.receivers?.find((r) => String(r.entity_id) === v.entity);
       // Moved since the test ran: its answer is about the old place.
       const stale = rec && (Math.abs(rec.cords?.x - v.known[0]) > 0.06 || Math.abs(rec.cords?.y - v.known[1]) > 0.06);
       const saved = rec && !stale && (rec.cords = { ...rec.cords, x: v.est[0], y: v.est[1] })
-        && await callWS(this, this.hass, { type: "sextant/layout/save", layout: d.layout });
+        && await callWS(this, this.hass, { type: "pitterpatter/layout/save", layout: d.layout });
       this._busy = null;
       if (!saved) {
         if (d && !rec) toast(this, `${name} is no longer on ${v.floor}`);
@@ -214,7 +214,7 @@ export function define({ lit, ui }) {
       const unsolved = st?.result?.unsolved || [];
       const cell = (m) => (m != null ? fmtLen(m, this.hass, 2) : "—");
       // A floor whose every proxy is unsolved with nobody hearing it has no
-      // calibration samples at all (Sextant: Calibration is not installed, or its
+      // calibration samples at all (PitterPatter: Calibration is not installed, or its
       // window holds the last manual run's floor), which is a different message
       // from "the geometry did not converge".
       const noSamples = new Set((bd?.floors || []).filter((f) => !f.solved && f.unsolved
@@ -224,7 +224,7 @@ export function define({ lit, ui }) {
         : html`<span class="muted small">no proxy</span>`);
       return html`<section class="card">
         <h3>Proxy self-test</h3>
-        <p class="small muted">Leave-one-out: each proxy is located from the others' ranges to it and compared with where it is placed. Read it by room: a whole-house figure hides which rooms the proxies place well and which they do not. It works from the samples of the add-on <a href="https://github.com/davidcoulson/sextant-calibration" target="_blank" rel="noopener">Sextant: Calibration</a>, so a floor only has figures once that has sampled it: turn on <b>Auto calibration</b> on its Calibration page to keep every floor sampled.</p>
+        <p class="small muted">Leave-one-out: each proxy is located from the others' ranges to it and compared with where it is placed. Read it by room: a whole-house figure hides which rooms the proxies place well and which they do not. It works from the samples of the add-on <a href="https://github.com/davidcoulson/pitterpatter-calibration" target="_blank" rel="noopener">PitterPatter: Calibration</a>, so a floor only has figures once that has sampled it: turn on <b>Auto calibration</b> on its Calibration page to keep every floor sampled.</p>
         <div class="row">${uiButton({ label: this._busy === "selftest" ? "Running…" : st ? "Refresh" : "Run self-test", kind: stale(st) || !st ? "primary" : "outline", disabled: this._busy === "selftest", onClick: () => this._runSelftest() })}
           ${stale(st) ? html`<span class="pill warn">over an hour old</span>` : nothing}
           ${st && st.state != null ? html`<span class="muted small">${st.at ? `run ${fmtAge((Date.now() - st.at) / 1000)} ago · ` : ""}whole house</span> ${this._accPill(Number(st.state))}` : nothing}</div>
@@ -248,7 +248,7 @@ export function define({ lit, ui }) {
 
     async _runReport() {
       this._busy = "report";
-      const r = await callWS(this, this.hass, { type: "sextant/receiver_report", hours: 6 });
+      const r = await callWS(this, this.hass, { type: "pitterpatter/receiver_report", hours: 6 });
       this._busy = null;
       if (r) this._report = r;
     }
@@ -287,6 +287,6 @@ export function define({ lit, ui }) {
     `];
   }
 
-  customElements.define(TAG, SextantLabTab);
+  customElements.define(TAG, PitterPatterLabTab);
   return TAG;
 }

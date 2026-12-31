@@ -4,16 +4,16 @@
  */
 import { planSig, recall, remember, stale } from "./lab-model.js";
 
-const TAG = "sextant-lab-advice";
+const TAG = "pitterpatter-lab-advice";
 
 export function define({ lit, ui, map }) {
   if (customElements.get(TAG)) return TAG;
-  if (!map) throw new Error("this page is from an older Sextant: reload it");
+  if (!map) throw new Error("this page is from an older PitterPatter: reload it");
   const { LitElement, html, css, nothing } = lit;
   const { sharedStyles, widgetStyles, fmtAge, fmtNum, fmtLen, toast, callWS, confirmAsync, uiSwitch, uiButton, thingName, proxyName, mapUrlFor } = ui;
-  const { SextantMap, errorRgb, pointInPolygon } = map;
+  const { PitterPatterMap, errorRgb, pointInPolygon } = map;
 
-  class SextantLabAdvice extends LitElement {
+  class PitterPatterLabAdvice extends LitElement {
     static properties = {
       hass: { attribute: false }, data: { attribute: false },
       _busy: { state: true }, _advice: { state: true }, _pinHealth: { state: true },
@@ -52,7 +52,7 @@ export function define({ lit, ui, map }) {
       if (!canvas) return;
       const name = this._errFloor(), key = [this._advice, name, !!this._errAfter, this.data];
       if (this._errMap && this._errKey?.every((v, i) => v === key[i])) return;
-      this._errMap = this._errMap || new SextantMap(canvas, { fetch: (url) => this.hass.fetchWithAuth(url), onPlanClick: (pt) => this._errClick(pt) });
+      this._errMap = this._errMap || new PitterPatterMap(canvas, { fetch: (url) => this.hass.fetchWithAuth(url), onPlanClick: (pt) => this._errClick(pt) });
       this._errKey = key;
       const floor = (this.data?.layout?.floor || []).find((f) => f.name === name) || null;
       this._errMap.setFloor(floor, mapUrlFor(name, this.data?.maps, floor?.map_sha));
@@ -83,7 +83,7 @@ export function define({ lit, ui, map }) {
 
     async _runAdvice() {
       this._busy = "advice";
-      const r = await callWS(this, this.hass, { type: "sextant/advice" });
+      const r = await callWS(this, this.hass, { type: "pitterpatter/advice" });
       this._busy = null;
       if (!r) return;
       const plans = Object.fromEntries((this.data?.layout?.floor || []).map((f) => [f.name, planSig(f)]));
@@ -92,7 +92,7 @@ export function define({ lit, ui, map }) {
     }
 
     async _ignoreScanner(address, ignored) {
-      const r = await callWS(this, this.hass, { type: "sextant/scanner/ignore", address, ignored });
+      const r = await callWS(this, this.hass, { type: "pitterpatter/scanner/ignore", address, ignored });
       if (!r || !this._advice) return;
       // Keep the cached report in step without re-running the analysis.
       const a = this._advice;
@@ -104,7 +104,7 @@ export function define({ lit, ui, map }) {
     }
 
     _showSpots(floor, spots) {
-      // sextant-edit labels each ring "add a proxy here · <room>" itself, so
+      // pitterpatter-edit labels each ring "add a proxy here · <room>" itself, so
       // several rooms' spots read fine together on one floor's plan.
       this.dispatchEvent(new CustomEvent("show-spots", { detail: { floor, spots: spots.map((s) => ({ floor, room: s.room, x: s.x, y: s.y, label: s.label })) }, bubbles: true, composed: true }));
     }
@@ -218,7 +218,7 @@ export function define({ lit, ui, map }) {
 
     async _runPinHealth() {
       this._busy = "pins";
-      const r = await callWS(this, this.hass, { type: "sextant/truth/health" });
+      const r = await callWS(this, this.hass, { type: "pitterpatter/truth/health" });
       this._busy = null;
       if (r) this._pinHealth = r;
     }
@@ -229,7 +229,7 @@ export function define({ lit, ui, map }) {
       if (!(await confirmAsync(`Forget ${what}? This cannot be undone.`, { ok: "Forget", danger: true }))) return;
       this._busy = "pins";
       const gone = [];
-      for (const id of ids) if (await callWS(this, this.hass, { type: "sextant/truth/delete", mark_id: id })) gone.push(id);
+      for (const id of ids) if (await callWS(this, this.hass, { type: "pitterpatter/truth/delete", mark_id: id })) gone.push(id);
       if (gone.length) toast(this, `${gone.length} pin${gone.length === 1 ? "" : "s"} forgotten`);
       // Off the card now: the check below can fail, and a forgotten pin must not stay listed.
       if (this._pinHealth) this._pinHealth = { ...this._pinHealth, pins: (this._pinHealth.pins || []).filter((p) => !gone.includes(p.id)) };
@@ -247,7 +247,7 @@ export function define({ lit, ui, map }) {
       const where = (g) => `${g.room || "outside every room"} (${g.floor})`;
       return html`<section class="card wide">
         <h3>Location pins</h3>
-        <p class="small muted">A pin (Live page, "It's actually here…") is the best help a place can get: fixes within about ${fmtLen(2, this.hass, 0)} of one land much closer. A pin in the wrong place does the opposite and pulls everything near it the wrong way. (A pin only guides a thing whose position uses the fingerprint match: "Apply best fit" after pinning turns that on when it lands closer.) The check looks for both: pins that make their neighbours land worse, and places where a thing rests with no pin near.</p>
+        <p class="small muted">A pin (Live page, "That's wrong") is the best help a place can get: fixes within about ${fmtLen(2, this.hass, 0)} of one land much closer. A pin in the wrong place does the opposite and pulls everything near it the wrong way. (A pin only guides a thing whose position uses the fingerprint match: "Apply best fit" after pinning turns that on when it lands closer.) The check looks for both: pins that make their neighbours land worse, and places where a thing rests with no pin near.</p>
         <div class="row">${uiButton({ label: this._busy === "pins" ? "Checking…" : h ? "Check again" : "Check pins", kind: h ? "outline" : "primary", disabled: this._busy === "pins", onClick: () => this._runPinHealth() })}
           ${h ? html`<span class="muted small">${h.checked} pin${h.checked === 1 ? "" : "s"} checked · ${h.pins.length ? `${h.pins.length} to look at again` : "none to look at again"} · ${h.gaps.length ? `${h.gaps.length} place${h.gaps.length === 1 ? "" : "s"} without a pin` : "no resting place without a pin"}</span>` : nothing}</div>
         ${h?.pins.length ? html`<h4>Pins to look at again</h4><div class="wrap"><table>
@@ -257,7 +257,7 @@ export function define({ lit, ui, map }) {
         </table></div>
         ${copies.length > 1 ? html`<div class="row">${uiButton({ label: `Forget the ${copies.length} copies`, kind: "outline", disabled: this._busy === "pins", onClick: () => this._forgetPins(copies, `the ${copies.length} copies`) })}</div>` : nothing}` : nothing}
         ${h?.gaps.length ? html`<h4>Places without a pin <span class="muted small">from the last ${fmtAge(h.history_hours * 3600)} of history</span></h4>
-        <p class="small muted">The ring on the plan is where Sextant put the thing, which is only roughly where it was. Next time it is there, pin it at its real spot on the Live page.</p>
+        <p class="small muted">The ring on the plan is where PitterPatter put the thing, which is only roughly where it was. Next time it is there, pin it at its real spot on the Live page.</p>
         <div class="wrap"><table>
           <tr><th>Thing</th><th>Rests in</th><th class="num">Time there</th><th class="num">Nearest pin</th><th></th></tr>
           ${h.gaps.map((g) => html`<tr><td>${thingName(this.data, g.entity)}</td><td>${where(g)}</td><td class="num">${fmtAge(g.hours * 3600)}</td>
@@ -276,7 +276,7 @@ export function define({ lit, ui, map }) {
       h4 { margin-top: 12px; }
       .floorplan { border-top: 1px solid var(--divider-color); margin-top: 10px; padding-top: 8px; }
       .floorplan h4 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-      canvas.errmap { width: 100%; height: 420px; display: block; border-radius: 8px; --sextant-map-bg: var(--card-background-color, #fff); }
+      canvas.errmap { width: 100%; height: 420px; display: block; border-radius: 8px; --pitterpatter-map-bg: var(--card-background-color, #fff); }
       .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
       .errcard { border: 1px solid var(--divider-color); border-radius: 8px; padding: 8px 10px; margin-top: 6px; }
       p.warn { color: var(--warning-color, #c77800); font-weight: 600; }
@@ -284,6 +284,6 @@ export function define({ lit, ui, map }) {
     `];
   }
 
-  customElements.define(TAG, SextantLabAdvice);
+  customElements.define(TAG, PitterPatterLabAdvice);
   return TAG;
 }

@@ -1,6 +1,6 @@
 """How steady the rooms are, from the recorder, and the baselines a window can be compared with.
 
-Each function answers one of Sextant's websocket commands; Sextant has checked the caller and the fields.
+Each function answers one of PitterPatter's websocket commands; PitterPatter has checked the caller and the fields.
 A ValueError is a refusal whose text the page shows.
 """
 import asyncio
@@ -43,7 +43,7 @@ async def compute(hass, hours: float) -> dict:
     def work() -> None:
         neighbours = metrics.room_neighbours(plan)   # what a far move is counted against
         for eid in ids:
-            is_room = metrics.canonical(eid).endswith("_sextant_room")
+            is_room = metrics.canonical(eid).endswith("_pitterpatter_room")
             out["entities"][eid] = metrics.compute_metrics(
                 metrics.rows_from_recorder(states.get(eid)), hours, neighbours if is_room else None)
         out["summary"] = metrics.summarise(out["entities"])
@@ -77,7 +77,7 @@ async def _load(hass) -> dict:
 
 
 async def kpi(hass, msg) -> dict:
-    """sextant/kpi: the window, and with ``baseline`` what changed since that one was saved."""
+    """pitterpatter/kpi: the window, and with ``baseline`` what changed since that one was saved."""
     result = await compute(hass, _hours(msg))
     if name := (msg.get("baseline") or "").strip():
         base = (await _load(hass)).get(name)
@@ -89,14 +89,14 @@ async def kpi(hass, msg) -> dict:
 
 
 async def baselines(hass, msg) -> dict:
-    """sextant/kpi/baselines, oldest first."""
+    """pitterpatter/kpi/baselines, oldest first."""
     rows = [{"name": name, **{k: b.get(k) for k in ("saved_at", "hours", "summary")}, "things": len(b.get("entities") or {})}
             for name, b in (await _load(hass)).items() if isinstance(b, dict)]
     return {"baselines": sorted(rows, key=lambda r: r["saved_at"] or "")}
 
 
 async def save(hass, msg) -> dict:
-    """sextant/kpi/baseline/save: work the window out now and keep it under ``name``."""
+    """pitterpatter/kpi/baseline/save: work the window out now and keep it under ``name``."""
     name = msg["name"].strip()
     if not name or len(name) > 60:
         raise ValueError("baseline name must be 1-60 characters")
@@ -112,7 +112,7 @@ async def save(hass, msg) -> dict:
 
 
 async def delete(hass, msg) -> dict:
-    """sextant/kpi/baseline/delete."""
+    """pitterpatter/kpi/baseline/delete."""
     async with _lock(hass):
         kept = await _load(hass)
         if msg["name"] not in kept:

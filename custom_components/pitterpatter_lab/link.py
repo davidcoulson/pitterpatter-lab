@@ -1,6 +1,6 @@
-"""All that Sextant: Lab asks of Sextant, in one place.
+"""All that PitterPatter: Lab asks of PitterPatter, in one place.
 
-It is asked through the object in hass.data["sextant"]["api"], fetched anew each time, so a reload of Sextant's
+It is asked through the object in hass.data["pitterpatter"]["api"], fetched anew each time, so a reload of PitterPatter's
 code never leaves the add-on holding the old one.
 """
 from .const import PARENT
@@ -10,7 +10,7 @@ NEEDS = ("register_command", "proxies", "room_polygons", "thing_heights", "log_r
 
 
 def core(hass):
-    """Sextant's interface while it is set up, else None."""
+    """PitterPatter's interface while it is set up, else None."""
     return (hass.data.get(PARENT) or {}).get("api")
 
 
@@ -20,10 +20,10 @@ def missing(api) -> list[str]:
 
 
 def running(hass):
-    """Sextant's interface, or a refusal while it is not there (it is reloading, say)."""
+    """PitterPatter's interface, or a refusal while it is not there (it is reloading, say)."""
     api = core(hass)
     if api is None:
-        raise ValueError("Sextant is not running")
+        raise ValueError("PitterPatter is not running")
     return api
 
 

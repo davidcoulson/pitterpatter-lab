@@ -1,6 +1,6 @@
-"""Sextant: Lab, an add-on to Sextant: how well it is doing, and what would help.
+"""PitterPatter: Lab, an add-on to PitterPatter: how well it is doing, and what would help.
 
-It imports nothing from Sextant; all it asks of it is in link.py.
+It imports nothing from PitterPatter; all it asks of it is in link.py.
 """
 import asyncio
 import json
@@ -13,21 +13,21 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from . import link, proxies, requires, resources, stability
-from .const import DOMAIN, INTERFACES, MIN_SEXTANT, PARENT, PARENT_NAME, PARENT_URL
+from .const import DOMAIN, INTERFACES, MIN_PITTERPATTER, PARENT, PARENT_NAME, PARENT_URL
 
 # The version this module's code is, read at import (which runs in the import executor).
 _CODE_VERSION = json.loads((Path(__file__).parent / "manifest.json").read_text())["version"]
 
 _HALFWAY = (ConfigEntryState.SETUP_IN_PROGRESS, ConfigEntryState.UNLOAD_IN_PROGRESS)
 
-# Sextant's websocket commands this answers. It has checked the fields, and that the caller is an administrator.
+# PitterPatter's websocket commands this answers. It has checked the fields, and that the caller is an administrator.
 _COMMANDS = {
-    "sextant/kpi": stability.kpi,
-    "sextant/kpi/baselines": stability.baselines,
-    "sextant/kpi/baseline/save": stability.save,
-    "sextant/kpi/baseline/delete": stability.delete,
-    "sextant/receiver_report": proxies.report,
-    "sextant/advice": proxies.advice,
+    "pitterpatter/kpi": stability.kpi,
+    "pitterpatter/kpi/baselines": stability.baselines,
+    "pitterpatter/kpi/baseline/save": stability.save,
+    "pitterpatter/kpi/baseline/delete": stability.delete,
+    "pitterpatter/receiver_report": proxies.report,
+    "pitterpatter/advice": proxies.advice,
 }
 
 
@@ -36,28 +36,28 @@ def _parent_entries(hass) -> list:
 
 
 async def check_parent(hass) -> bool:
-    """Whether a Sextant this add-on can use is running; when not, Repairs says what to do about it."""
+    """Whether a PitterPatter this add-on can use is running; when not, Repairs says what to do about it."""
     # Read first, so nothing changes between the verdict and what the caller does with it.
     on_disk = await hass.async_add_executor_job(
         requires.read_manifest_version, hass.config.path(f"custom_components/{PARENT}/manifest.json"))
     entries, api = _parent_entries(hass), link.core(hass)
     if not entries:
         state = "missing"
-    # By its state, not the flag "sextant_reloading": that is still set when hot_reload fires.
+    # By its state, not the flag "pitterpatter_reloading": that is still set when hot_reload fires.
     elif not any(entry.state is ConfigEntryState.LOADED for entry in entries):
         return False   # starting, or failed, which Home Assistant shows itself: the notice stays as it is
     elif api is not None and api.interface > max(INTERFACES):
         state = "too_new"
-    elif api is None or api.interface not in INTERFACES or requires.verdict(True, api.release, MIN_SEXTANT) != "ok":
+    elif api is None or api.interface not in INTERFACES or requires.verdict(True, api.release, MIN_PITTERPATTER) != "ok":
         have = requires.parse_version(on_disk)
         # The update is there but the old code still runs: updating again would not help.
-        state = "not_loaded" if have is not None and have >= requires.parse_version(MIN_SEXTANT) else "too_old"
+        state = "not_loaded" if have is not None and have >= requires.parse_version(MIN_PITTERPATTER) else "too_old"
     elif link.missing(api):
         state = "too_old"   # a build of that release from before it had them
     else:
         state = "ok"
     return requires.report(hass, domain=DOMAIN, needs=PARENT, name=PARENT_NAME, url=PARENT_URL, state=state,
-                           installed=on_disk if api is None else api.release, minimum=MIN_SEXTANT)
+                           installed=on_disk if api is None else api.release, minimum=MIN_PITTERPATTER)
 
 
 def _clear_marketplace_restart(hass) -> None:
@@ -70,9 +70,10 @@ def _clear_marketplace_restart(hass) -> None:
 
 
 async def async_setup_entry(hass, entry) -> bool:
-    """Set up, or wait for Sextant: Home Assistant tries again by itself."""
+    """Set up, or wait for PitterPatter: Home Assistant tries again by itself."""
     if not await check_parent(hass):
-        raise ConfigEntryNotReady("Waiting for a Sextant that this version can use; if Sextant is running, see Repairs")
+        raise ConfigEntryNotReady("Waiting for a PitterPatter that this version can use; if PitterPatter is running, see Repairs")
+    await hass.data["pitterpatter"]["api"].take_over(DOMAIN, entry)   # an install from before the rename: its entry's devices and entities
     _clear_marketplace_restart(hass)
 
     async def _check_again() -> None:
@@ -83,7 +84,7 @@ async def async_setup_entry(hass, entry) -> bool:
     @callback
     def _on_entry_change(change, changed) -> None:
         """Any integration's config entry was added, removed or changed state."""
-        # An ordinary reload of Sextant passes through these states; a disabled one stays there.
+        # An ordinary reload of PitterPatter passes through these states; a disabled one stays there.
         if changed.domain == PARENT and (change is not ConfigEntryChange.UPDATED or changed.disabled_by
                                          or changed.state not in (ConfigEntryState.NOT_LOADED, *_HALFWAY)):
             entry.async_create_background_task(hass, _check_again(), f"{DOMAIN} check {PARENT}")
@@ -101,8 +102,8 @@ async def async_setup_entry(hass, entry) -> bool:
                 removers.append(link.core(hass).register_command(name, handler))
         except ValueError as err:   # a core that does not hand this command out
             requires.report(hass, domain=DOMAIN, needs=PARENT, name=PARENT_NAME, url=PARENT_URL, state="too_old",
-                            installed=link.core(hass).release, minimum=MIN_SEXTANT)
-            raise ConfigEntryNotReady(f"This Sextant does not work with it yet: {err}") from err
+                            installed=link.core(hass).release, minimum=MIN_PITTERPATTER)
+            raise ConfigEntryNotReady(f"This PitterPatter does not work with it yet: {err}") from err
         await resources.async_load(hass, entry, _CODE_VERSION)
     # A cancellation too. A failed setup is never unloaded, so nothing may be left.
     except (Exception, asyncio.CancelledError):
