@@ -53,10 +53,10 @@ jobs:
               exit 0
             fi
             # A release from before Sextant was renamed has this add-on under its old name, and its script refuses this
-            # repository: nothing to do until the next full release, so no failure a day.
+            # repository: nothing to do until the next full release, so no failure a day. Only when the old name is
+            # seen there: anything else goes on, and fails as it did.
             if [ "$DRY_RUN" != true ] && [[ "$REF" =~ $allowed ]] \
-              && ! found="$(gh api "repos/davidcoulson/pitterpatter/contents/addons/pitterpatter_lab?ref=$REF" --jq length 2>&1)"; then
-              [[ "$found" == *"HTTP 404"* ]] || { echo "::error::Could not look into PitterPatter $REF: $found"; exit 1; }
+              && gh api "repos/davidcoulson/pitterpatter/contents/addons/sextant_lab?ref=$REF" --silent 2> /dev/null; then
               echo "::notice::PitterPatter's newest full release, $REF, is from before it was renamed: nothing to publish"
               exit 0
             fi
