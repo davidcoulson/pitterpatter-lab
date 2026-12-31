@@ -25,5 +25,5 @@
     "shapely==2.2.0"
   ],
   "single_config_entry": true,
-  "version": "2026.12.31.4"
+  "version": "2026.12.31.5"
 }
