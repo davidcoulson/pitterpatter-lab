@@ -26,7 +26,7 @@ Some parts need more:
 | Try a room setting, Proxies against real fixes | PitterPatter's election log, see below |
 
 The **election log** is PitterPatter's record of each floor decision. It is off to
-start with. Turn on **Expert mode** in PitterPatter, set **Election log (hours)**
+start with. In PitterPatter, set **Election log (hours)**
 above 0 on the [Tuning page](https://github.com/davidcoulson/pitterpatter/blob/main/docs/tuning.md),
 and let it record for a while.
 
@@ -40,7 +40,7 @@ and let it record for a while.
    to fill in.
 4. Refresh the browser.
 
-It adds two pages to PitterPatter, **Lab** and **Advice**, under Settings → Expert tools and for
+It adds two pages to PitterPatter, **Lab** and **Advice**, under Settings → More tools and for
 administrators only.
 
 ## The Lab page
@@ -109,7 +109,7 @@ twice as well as the drawn one. That is
 usually a proxy placed in the wrong room or on the wrong side of one. **Move it
 there** draws it at that spot. Check first, because a proxy behind a thick wall
 or in a metal box can read far away while it is drawn right. The plan it
-replaces is kept under **History** on the Edit page (with Expert on).
+replaces is kept under **History** on the Edit page (administrators).
 
 A floor has figures once PitterPatter: Calibration has sampled it. Keep its **Auto
 calibration** on to cover the whole house.
@@ -127,8 +127,6 @@ that are placed but took part in no position are listed too.
 ## The Advice page
 
 It opens in the Advice tab of PitterPatter's panel.
-
-![The Advice page: one change plan per floor, worst floor first, each with its own tally and a button that marks every suggested spot on the plan](https://raw.githubusercontent.com/davidcoulson/pitterpatter/main/img/screenshots/pitterpatter-advice.png)
 
 ### Where a proxy would help
 
@@ -192,8 +190,6 @@ list it again. That is PitterPatter's own list, which its
 uses too.
 
 ### Error map
-
-![The Advice page's error map for a basement: green near the proxies, red across the far end of the big room, three purple squares where things measured bad, and two numbered stars on the walls where a proxy would help most](https://raw.githubusercontent.com/davidcoulson/pitterpatter/main/img/screenshots/pitterpatter-advice-map.png)
 
 Above the tables, each floor is drawn as a picture of how far off a position is
 likely to be at each point: green where the proxies surround the spot and hear
